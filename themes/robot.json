@@ -1,0 +1,17 @@
+{
+  "name": "Blue Robot",
+  "size_dp": 110,
+  "foot_y": 96,
+  "shapes": [
+    {"type": "line", "x1": 50, "y1": 8, "x2": 50, "y2": 22, "width": 4, "color": "#6B7C93"},
+    {"type": "circle", "cx": 50, "cy": 8, "r": 5, "color": "#FF5252"},
+    {"type": "rect", "x": 28, "y": 82, "w": 16, "h": 14, "r": 4, "color": "#2D6CB5", "anim": "step_a"},
+    {"type": "rect", "x": 56, "y": 82, "w": 16, "h": 14, "r": 4, "color": "#2D6CB5", "anim": "step_b"},
+    {"type": "rect", "x": 14, "y": 20, "w": 72, "h": 66, "r": 14, "color": "#4DA3FF"},
+    {"type": "rect", "x": 22, "y": 30, "w": 56, "h": 36, "r": 8, "color": "#0B1F3A"}
+  ],
+  "face": {
+    "eye_x": 50, "eye_y": 44, "eye_gap": 14, "eye_r": 5, "eye_color": "#7CFFCB",
+    "mouth_y": 56, "mouth_w": 12
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Orange Cat",
+  "size_dp": 110,
+  "foot_y": 96,
+  "shapes": [
+    {"type": "line", "x1": 14, "y1": 72, "x2": 4, "y2": 50, "width": 8, "color": "#FFB86B", "anim": "wag"},
+    {"type": "polygon", "points": [[22,40],[27,8],[46,28]], "color": "#FFB86B"},
+    {"type": "polygon", "points": [[78,40],[73,8],[54,28]], "color": "#FFB86B"},
+    {"type": "oval", "x": 12, "y": 22, "w": 76, "h": 70, "color": "#FFB86B"},
+    {"type": "oval", "x": 30, "y": 55, "w": 40, "h": 33, "color": "#FFE0B8"},
+    {"type": "oval", "x": 25, "y": 86, "w": 18, "h": 10, "color": "#E8944A", "anim": "step_a"},
+    {"type": "oval", "x": 57, "y": 86, "w": 18, "h": 10, "color": "#E8944A", "anim": "step_b"}
+  ],
+  "face": {
+    "eye_x": 54, "eye_y": 45, "eye_gap": 16, "eye_r": 5.5, "eye_color": "#3B2A1E",
+    "mouth_y": 55, "mouth_w": 14, "cheek_color": "#66FF6B8A"
+  }
+}
