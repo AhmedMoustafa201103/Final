@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Desk Buddy</string>
-    <string name="a11y_desc">تتيح لتطبيق Desk Buddy رؤية مواضع أيقونات الشاشة الرئيسية وحدود نافذة لوحة المفاتيح ليقف عليها الكيان. لا يقرأ النص المكتوب، ولا يتم حفظ أو إرسال أي شيء.</string>
+    <string name="app_name">Nemo</string>
+    <string name="a11y_desc">تتيح لتطبيق Nemo رؤية مواضع أيقونات الشاشة الرئيسية وحدود نافذة لوحة المفاتيح ليقف عليها الكيان. لا يقرأ النص المكتوب، ولا يتم حفظ أو إرسال أي شيء.</string>
 
     <string name="nav_home">الرئيسية</string>
     <string name="nav_library">المكتبة</string>
@@ -23,7 +23,7 @@
     <string name="status_permission">الإذن مطلوب</string>
     <string name="status_permission_hint">اسمح بـ«العرض فوق التطبيقات الأخرى» ليظهر الكيان.</string>
     <string name="status_error">الخدمة غير متاحة</string>
-    <string name="status_error_hint">تعذّر على Desk Buddy إظهار الكيان. حاول مرة أخرى أو تحقق من الأذونات.</string>
+    <string name="status_error_hint">تعذّر على Nemo إظهار الكيان. حاول مرة أخرى أو تحقق من الأذونات.</string>
 
     <string name="lib_title">مكتبة الكيانات</string>
     <string name="lib_subtitle">استورد كياناتك واعرضها وأدرها</string>
@@ -31,7 +31,7 @@
     <string name="lib_importing">جارٍ الاستيراد…</string>
     <string name="lib_imported">تم استيراد %1$s</string>
     <string name="lib_empty_title">لا توجد كيانات بعد</string>
-    <string name="lib_empty_body">استورد حزمة ZIP لإضافة كيان إلى Desk Buddy.</string>
+    <string name="lib_empty_body">استورد حزمة ZIP لإضافة كيان إلى Nemo.</string>
     <string name="lib_active">الكيان النشط</string>
     <string name="lib_use_builtin">استخدام الكيان المدمج</string>
     <string name="err_open_file">تعذّر فتح الملف</string>
@@ -156,8 +156,8 @@
     <string name="perm_a11y_scan_none">الخدمة متصلة، لكن آخر مسح للشاشة الرئيسية لم يجد أي أيقونات.</string>
     <string name="perm_a11y_scan_icons">الخدمة متصلة. آخر مسح للشاشة الرئيسية وجد %d أيقونة.</string>
     <string name="perm_overlay_attached">الكيان ظاهر على شاشتك الآن.</string>
-    <string name="perm_overlay_revoked">أُزيل هذا الإذن أثناء تشغيل Desk Buddy. اسمح به مجددًا ليعود الكيان.</string>
-    <string name="perm_overlay_error">تعذّر على Desk Buddy إبقاء الكيان على الشاشة. جرّب التفعيل مرة أخرى.</string>
+    <string name="perm_overlay_revoked">أُزيل هذا الإذن أثناء تشغيل Nemo. اسمح به مجددًا ليعود الكيان.</string>
+    <string name="perm_overlay_error">تعذّر على Nemo إبقاء الكيان على الشاشة. جرّب التفعيل مرة أخرى.</string>
     <string name="perm_notif">الإشعارات</string>
     <string name="perm_notif_desc">تعرض زر الإيقاف أثناء نشاط الكيان.</string>
     <string name="perm_granted">ممنوح</string>
@@ -177,15 +177,15 @@
     <string name="shake_intensity_title">هزّ أقوى، تفاعل أكبر</string>
     <string name="shake_intensity_desc">عند الإيقاف: كل هزّة تُحدث تفاعلاً قصيراً.</string>
     <string name="music_title">رفيق الموسيقى</string>
-    <string name="music_desc">يستمتع الكيان بالموسيقى أثناء تشغيلها. يعرف Desk Buddy فقط ما إذا كانت الوسائط تعمل، ولا يصل إلى الصوت أو أسماء الأغاني أو إشعاراتك.</string>
+    <string name="music_desc">يستمتع الكيان بالموسيقى أثناء تشغيلها. يعرف Nemo فقط ما إذا كانت الوسائط تعمل، ولا يصل إلى الصوت أو أسماء الأغاني أو إشعاراتك.</string>
     <string name="keyboard_title">التفاعل مع لوحة المفاتيح</string>
-    <string name="keyboard_desc">يمكن للكيان القفز إلى لوحة المفاتيح أثناء ظهورها. يقرأ Desk Buddy موضع نافذة لوحة المفاتيح فقط ولا يقرأ النص المكتوب.</string>
+    <string name="keyboard_desc">يمكن للكيان القفز إلى لوحة المفاتيح أثناء ظهورها. يقرأ Nemo موضع نافذة لوحة المفاتيح فقط ولا يقرأ النص المكتوب.</string>
     <string name="keyboard_status_unavailable">فعّل خدمة إمكانية الوصول لاكتشاف نوافذ لوحة المفاتيح.</string>
     <string name="keyboard_status_unreliable">موضع لوحة المفاتيح غير متاح أو غير موثوق حالياً.</string>
     <string name="keyboard_status_visible">تم اكتشاف نافذة لوحة المفاتيح.</string>
     <string name="keyboard_status_ready">الاكتشاف جاهز؛ بانتظار ظهور لوحة المفاتيح.</string>
     <string name="perm_music">الوصول إلى الموسيقى (الوصول إلى الإشعارات)</string>
-    <string name="perm_music_desc">يتطلب أندرويد هذا الإذن لمعرفة متى يتم تشغيل الوسائط. لا يقرأ Desk Buddy إشعاراتك.</string>
+    <string name="perm_music_desc">يتطلب أندرويد هذا الإذن لمعرفة متى يتم تشغيل الوسائط. لا يقرأ Nemo إشعاراتك.</string>
     <string name="perm_music_hint">إذا كان المفتاح معطّلاً: معلومات التطبيق ‹ ⋮ ‹ السماح بالإعدادات المقيّدة.</string>
     <string name="notification_channel">الكيان</string>
     <string name="notification_title">الكيان يتجوّل الآن</string>

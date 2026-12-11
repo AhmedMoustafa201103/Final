@@ -27,7 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.LibraryBooks
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -159,7 +159,7 @@ fun HomeScreen(onOpenLibrary: () -> Unit, onOpenSettings: () -> Unit, vm: HomeVi
             style = if (on) MimoButtonStyle.TONAL else MimoButtonStyle.FILLED, icon = Icons.Filled.PowerSettingsNew)
         Spacer(Modifier.height(Spacing.lg))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            MimoButton(stringResource(R.string.home_quick_library), onOpenLibrary, Modifier.weight(1f), MimoButtonStyle.OUTLINED, Icons.Filled.Pets)
+            MimoButton(stringResource(R.string.home_quick_library), onOpenLibrary, Modifier.weight(1f), MimoButtonStyle.OUTLINED, Icons.Filled.LibraryBooks)
             MimoButton(stringResource(R.string.home_quick_settings), onOpenSettings, Modifier.weight(1f), MimoButtonStyle.OUTLINED, Icons.Outlined.Settings)
         }
     }

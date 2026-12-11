@@ -13,10 +13,10 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Pets
+import androidx.compose.material.icons.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -60,7 +60,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
 private val NAV_ITEMS = listOf(
     MimoNavItem("home", R.string.nav_home, Icons.Outlined.Home, Icons.Filled.Home),
-    MimoNavItem("library", R.string.nav_library, Icons.Outlined.Pets, Icons.Filled.Pets),
+    MimoNavItem("library", R.string.nav_library, Icons.Outlined.LibraryBooks, Icons.Filled.LibraryBooks),
     MimoNavItem("settings", R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings)
 )
 

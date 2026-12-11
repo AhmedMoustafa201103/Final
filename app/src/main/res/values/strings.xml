@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Desk Buddy</string>
-    <string name="a11y_desc">Lets Desk Buddy see home screen icon positions and keyboard window bounds so your entity can stand on them. It never reads typed text. Nothing is stored or sent anywhere.</string>
+    <string name="app_name">Nemo</string>
+    <string name="a11y_desc">Lets Nemo see home screen icon positions and keyboard window bounds so your entity can stand on them. It never reads typed text. Nothing is stored or sent anywhere.</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_library">Library</string>
@@ -23,7 +23,7 @@
     <string name="status_permission">Permission required</string>
     <string name="status_permission_hint">Allow “Display over other apps” so your entity can appear.</string>
     <string name="status_error">Service unavailable</string>
-    <string name="status_error_hint">Desk Buddy couldn’t start your entity. Try again or check permissions.</string>
+    <string name="status_error_hint">Nemo couldn’t start your entity. Try again or check permissions.</string>
 
     <string name="lib_title">Entity Library</string>
     <string name="lib_subtitle">Import, preview and manage your entities</string>
@@ -31,7 +31,7 @@
     <string name="lib_importing">Importing…</string>
     <string name="lib_imported">Imported %1$s</string>
     <string name="lib_empty_title">No entities yet</string>
-    <string name="lib_empty_body">Import a ZIP package to add an entity to Desk Buddy.</string>
+    <string name="lib_empty_body">Import a ZIP package to add an entity to Nemo.</string>
     <string name="lib_active">Active Entity</string>
     <string name="lib_use_builtin">Use built-in entity</string>
     <string name="err_open_file">Could not open the file</string>
@@ -152,8 +152,8 @@
     <string name="perm_a11y_scan_none">Connected, but the last home screen scan found no icons.</string>
     <string name="perm_a11y_scan_icons">Connected. The last home screen scan found %d icons.</string>
     <string name="perm_overlay_attached">Your entity is on your screen right now.</string>
-    <string name="perm_overlay_revoked">This permission was removed while Desk Buddy was running. Allow it again to bring your entity back.</string>
-    <string name="perm_overlay_error">Desk Buddy could not keep your entity on screen. Try activating again.</string>
+    <string name="perm_overlay_revoked">This permission was removed while Nemo was running. Allow it again to bring your entity back.</string>
+    <string name="perm_overlay_error">Nemo could not keep your entity on screen. Try activating again.</string>
     <string name="perm_notif">Notifications</string>
     <string name="perm_notif_desc">Shows the Stop button while your entity is active.</string>
     <string name="perm_granted">Granted</string>
@@ -173,15 +173,15 @@
     <string name="shake_intensity_title">Stronger shakes, bigger reactions</string>
     <string name="shake_intensity_desc">Off: every shake gets a short reaction.</string>
     <string name="music_title">Music companion</string>
-    <string name="music_desc">Your entity enjoys music while it plays. Desk Buddy only learns whether something is playing, never the audio, song titles or your notifications.</string>
+    <string name="music_desc">Your entity enjoys music while it plays. Nemo only learns whether something is playing, never the audio, song titles or your notifications.</string>
     <string name="keyboard_title">Keyboard interaction</string>
-    <string name="keyboard_desc">Your entity can hop onto a keyboard while it is open. Desk Buddy reads only the keyboard window position, never typed text.</string>
+    <string name="keyboard_desc">Your entity can hop onto a keyboard while it is open. Nemo reads only the keyboard window position, never typed text.</string>
     <string name="keyboard_status_unavailable">Turn on the accessibility service to detect keyboard windows.</string>
     <string name="keyboard_status_unreliable">Keyboard position is unavailable or unreliable right now.</string>
     <string name="keyboard_status_visible">Keyboard window detected.</string>
     <string name="keyboard_status_ready">Detection is ready; waiting for a keyboard.</string>
     <string name="perm_music">Music access (Notification access)</string>
-    <string name="perm_music_desc">Android requires this permission to tell when media is playing. Desk Buddy does not read your notifications.</string>
+    <string name="perm_music_desc">Android requires this permission to tell when media is playing. Nemo does not read your notifications.</string>
     <string name="perm_music_hint">If the switch is greyed out: App info › ⋮ › Allow restricted settings.</string>
     <string name="notification_channel">Entity</string>
     <string name="notification_title">Your entity is out playing</string>
