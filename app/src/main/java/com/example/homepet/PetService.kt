@@ -131,15 +131,15 @@ class PetService : Service() {
 
     private fun startInForeground() {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("pet", "Home pet", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("pet", getString(R.string.notification_channel), NotificationManager.IMPORTANCE_LOW))
         val stop = PendingIntent.getService(
             this, 0, Intent(this, PetService::class.java).setAction("STOP"), PendingIntent.FLAG_IMMUTABLE
         )
         val n = Notification.Builder(this, "pet")
             .setSmallIcon(android.R.drawable.star_on)
-            .setContentTitle("Your pet is out playing")
-            .setContentText("Tap Stop to send it to bed")
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stop)
+            .setContentTitle(getString(R.string.notification_title))
+            .setContentText(getString(R.string.notification_body))
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, getString(R.string.notification_stop), stop)
             .setOngoing(true)
             .build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
