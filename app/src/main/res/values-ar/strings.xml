@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">ميمو</string>
-    <string name="a11y_desc">تتيح لتطبيق Home Pet رؤية أسماء ومواضع أيقونات الشاشة الرئيسية ليقف عليها الحيوان. لا يتم حفظ أو إرسال أي شيء.</string>
+    <string name="a11y_desc">تتيح لتطبيق Home Pet رؤية مواضع أيقونات الشاشة الرئيسية وحدود نافذة لوحة المفاتيح ليقف عليها الحيوان. لا يقرأ النص المكتوب، ولا يتم حفظ أو إرسال أي شيء.</string>
 
     <string name="nav_home">الرئيسية</string>
     <string name="nav_library">المكتبة</string>
@@ -178,6 +178,12 @@
     <string name="shake_intensity_desc">عند الإيقاف: كل هزّة تُحدث تفاعلاً قصيراً.</string>
     <string name="music_title">رفيق الموسيقى</string>
     <string name="music_desc">يستمتع ميمو بالموسيقى أثناء تشغيلها. يعرف فقط ما إذا كان هناك شيء قيد التشغيل، ولا يصل إلى الصوت أو أسماء الأغاني أو إشعاراتك.</string>
+    <string name="keyboard_title">التفاعل مع لوحة المفاتيح</string>
+    <string name="keyboard_desc">يمكن لميمو القفز إلى لوحة المفاتيح أثناء ظهورها. يقرأ موضع نافذة لوحة المفاتيح فقط ولا يقرأ النص المكتوب.</string>
+    <string name="keyboard_status_unavailable">فعّل خدمة إمكانية الوصول لاكتشاف نوافذ لوحة المفاتيح.</string>
+    <string name="keyboard_status_unreliable">موضع لوحة المفاتيح غير متاح أو غير موثوق حالياً.</string>
+    <string name="keyboard_status_visible">تم اكتشاف نافذة لوحة المفاتيح.</string>
+    <string name="keyboard_status_ready">الاكتشاف جاهز؛ بانتظار ظهور لوحة المفاتيح.</string>
     <string name="perm_music">الوصول إلى الموسيقى (الوصول إلى الإشعارات)</string>
     <string name="perm_music_desc">يتطلب أندرويد هذا الإذن لمعرفة متى يتم تشغيل الوسائط. لا يقرأ ميمو إشعاراتك.</string>
     <string name="perm_music_hint">إذا كان المفتاح معطّلاً: معلومات التطبيق ‹ ⋮ ‹ السماح بالإعدادات المقيّدة.</string>

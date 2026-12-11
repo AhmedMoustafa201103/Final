@@ -43,6 +43,7 @@ import com.example.homepet.PetTheme
 import com.example.homepet.R
 import com.example.homepet.feature.FeaturePrefs
 import com.example.homepet.World
+import com.example.homepet.KeyboardDetection
 import com.example.homepet.feature.MusicAccess
 import com.example.homepet.icons.A11yStatus
 import com.example.homepet.icons.IconDebug
@@ -113,6 +114,7 @@ fun SettingsScreen(mode: ThemeMode, onMode: (ThemeMode) -> Unit, showMessage: (S
     var cool by remember { mutableFloatStateOf(fp.shakeCooldownSec.toFloat()) }
     var intensity by remember { mutableStateOf(fp.shakeIntensity) }
     var musicOn by remember { mutableStateOf(fp.musicEnabled) }
+    var keyboardOn by remember { mutableStateOf(fp.keyboardEnabled) }
     val version = remember { try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (_: Exception) { "" } }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.applyFile(it, showMessage) } }
 
@@ -148,6 +150,20 @@ fun SettingsScreen(mode: ThemeMode, onMode: (ThemeMode) -> Unit, showMessage: (S
                             Text(stringResource(R.string.shake_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(checked = shakeOn, onCheckedChange = { shakeOn = it; fp.shakeEnabled = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).padding(end = Spacing.sm)) {
+                            Text(stringResource(R.string.keyboard_title), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.keyboard_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val keyboardStatus = when {
+                                !a11yConnected -> stringResource(R.string.keyboard_status_unavailable)
+                                World.keyboardDetection == KeyboardDetection.UNRELIABLE -> stringResource(R.string.keyboard_status_unreliable)
+                                World.keyboardDetection == KeyboardDetection.VISIBLE -> stringResource(R.string.keyboard_status_visible)
+                                else -> stringResource(R.string.keyboard_status_ready)
+                            }
+                            Text(keyboardStatus, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                        }
+                        Switch(checked = keyboardOn, onCheckedChange = { keyboardOn = it; fp.keyboardEnabled = it })
                     }
                     if (shakeOn) {
                         Text(stringResource(R.string.shake_sensitivity, (sens * 100).toInt()), style = MaterialTheme.typography.bodyMedium)

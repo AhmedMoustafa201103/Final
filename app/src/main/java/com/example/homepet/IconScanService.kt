@@ -22,6 +22,10 @@ import com.example.homepet.icons.IconDetector
 import com.example.homepet.icons.NodeSnapshotter
 import com.example.homepet.icons.RootLossTracker
 import com.example.homepet.icons.ScreenMetrics
+import com.example.homepet.icons.KeyboardBoundsPolicy
+import com.example.homepet.KeyboardDetection
+import com.example.homepet.Platform
+import com.example.homepet.PlatformSource
 import kotlin.math.max
 import kotlin.math.min
 
@@ -50,6 +54,7 @@ class IconScanService : AccessibilityService() {
     private val rootGraceExpired = Runnable { graceTimerArmed = false; onRootMissing() }   // fires exactly at the end of the grace period
 
     private val scanTask = Runnable { pending = false; scan() }
+    private val keyboardCheckTask = Runnable { refreshKeyboardWindow() }
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == IconDebug.KEY) { lastSignature = 0; schedule(DELAY_WINDOW) }
     }
@@ -62,11 +67,15 @@ class IconScanService : AccessibilityService() {
         if (IconDebug.available(this)) IconDebug.prefs(this).registerOnSharedPreferenceChangeListener(prefsListener)
         rootLoss.reset()
         World.scanConnected = true
+        refreshKeyboardWindow()
         schedule(DELAY_WINDOW)
     }
 
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {
         val ev = e ?: return
+        if (ev.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED ||
+            ev.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) scheduleKeyboardCheck(80L)
+        else if (ev.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) scheduleKeyboardCheck(180L)
         val pkg = ev.packageName?.toString() ?: return
         if (pkg == packageName) return
         when (ev.eventType) {
@@ -92,6 +101,7 @@ class IconScanService : AccessibilityService() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)          // rotation / density / display-size change
+        refreshKeyboardWindow()
         invalidatePlatforms()                            // positions from the old orientation / density are wrong by definition
         schedule(DELAY_WINDOW)
     }
@@ -109,6 +119,7 @@ class IconScanService : AccessibilityService() {
     /** Service disabled / disconnected: nothing the pet could stand on is valid any more, and the UI must see that. */
     private fun shutdown() {
         handler.removeCallbacks(scanTask)
+        handler.removeCallbacks(keyboardCheckTask)
         handler.removeCallbacks(rootGraceExpired); graceTimerArmed = false
         pending = false
         homeActive = false
@@ -119,7 +130,53 @@ class IconScanService : AccessibilityService() {
         World.platforms = emptyList()
         World.foreground = ""
         World.scanConnected = false
+        World.keyboardPlatform = null
+        World.keyboardDetection = KeyboardDetection.UNAVAILABLE
         World.scanIcons = -1
+    }
+
+    /** Coalesces noisy accessibility events (including typing) while keeping window changes prompt. */
+    private fun scheduleKeyboardCheck(delayMs: Long) {
+        handler.removeCallbacks(keyboardCheckTask)
+        handler.postDelayed(keyboardCheckTask, delayMs)
+    }
+
+    /** Reads only accessibility window metadata; never reads the active app's input field or node tree. */
+    private fun refreshKeyboardWindow() {
+        try {
+            val screen = ScreenMetrics.bounds(wm)
+            val ime = windows.firstOrNull { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+            if (ime == null) {
+                if (World.keyboardPlatform != null || World.keyboardDetection != KeyboardDetection.HIDDEN) {
+                    World.keyboardPlatform = null
+                    World.keyboardDetection = KeyboardDetection.HIDDEN
+                }
+                return
+            }
+            val bounds = Rect()
+            ime.getBoundsInScreen(bounds)
+            // Reject stale, empty, off-screen, or implausibly tiny/full-screen bounds instead of guessing a height.
+            val clipped = Rect(bounds).apply { intersect(screen) }
+            val reliable = !clipped.isEmpty && KeyboardBoundsPolicy.isReliable(
+                screen.width(), screen.height(), bounds.left - screen.left, bounds.top - screen.top,
+                bounds.right - screen.left, bounds.bottom - screen.top
+            )
+            if (!reliable) {
+                World.keyboardPlatform = null
+                World.keyboardDetection = KeyboardDetection.UNRELIABLE
+                return
+            }
+            // Accessibility screen coordinates and overlay coordinates both start at the display origin.
+            val rel = Rect(clipped).apply { offset(-screen.left, -screen.top) }
+            val old = World.keyboardPlatform
+            if (old?.rect != rel) World.keyboardPlatform = Platform("Keyboard", rel, 1f,
+                source = PlatformSource.KEYBOARD_GROUND)
+            World.keyboardDetection = KeyboardDetection.VISIBLE
+        } catch (e: Exception) {
+            World.keyboardPlatform = null
+            World.keyboardDetection = KeyboardDetection.UNRELIABLE
+            Log.d(TAG, "Keyboard window bounds unavailable", e)
+        }
     }
 
     /**

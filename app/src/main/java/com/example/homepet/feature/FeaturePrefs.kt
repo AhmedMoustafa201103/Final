@@ -32,6 +32,10 @@ class FeaturePrefs(ctx: Context) {
         get() = prefs.getBoolean(K_MUSIC, true)
         set(v) { prefs.edit().putBoolean(K_MUSIC, v).apply() }
 
+    var keyboardEnabled: Boolean
+        get() = prefs.getBoolean(K_KEYBOARD, true)
+        set(v) { prefs.edit().putBoolean(K_KEYBOARD, v).apply() }
+
     companion object {
         const val NAME = "mimo_features"
         private const val K_SHAKE = "shake_enabled"
@@ -39,5 +43,6 @@ class FeaturePrefs(ctx: Context) {
         private const val K_COOLDOWN = "shake_cooldown_s"
         private const val K_INTENSITY = "shake_intensity"
         private const val K_MUSIC = "music_enabled"
+        private const val K_KEYBOARD = "keyboard_enabled"
     }
 }
