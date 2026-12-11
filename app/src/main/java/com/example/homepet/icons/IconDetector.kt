@@ -33,6 +33,7 @@ object IconDetector {
     private const val MAX_ICON_DP = 120f
     private const val MAX_LABEL_CHARS = 40
     private const val MAX_DESCENT = 4
+    private const val SQUARE_MAX_ASPECT = 1.05f      // h/w up to this still counts as an icon-only (square) node
 
     fun detect(root: UiNode, cfg: DetectorConfig): DetectionReport {
         val run = Run(cfg)
@@ -86,7 +87,10 @@ object IconDetector {
             if (label == null && n.children.isEmpty()) {
                 if (isImage(n.cls)) return accept(n, labelText, n.box, n.box, null, 0.90f, DetectionMethod.ACCESSIBILITY_IMAGE_NODE)
                 val aspect = n.box.h.toFloat() / n.box.w
-                if (!isLayoutClass(n.cls) && !isTextClass(n.cls) && aspect in 0.75f..1.15f)
+                // Only a (nearly) square leaf is "the icon itself". A leaf clearly taller than wide may be icon + label
+                // exposed as one node, so taking its whole box would put the label strip inside the platform: it falls
+                // through to the combined-node gate below, which estimates the icon conservatively or rejects it.
+                if (!isLayoutClass(n.cls) && !isTextClass(n.cls) && aspect in 0.75f..SQUARE_MAX_ASPECT)
                     return accept(n, labelText, n.box, n.box, null, 0.75f, DetectionMethod.ACCESSIBILITY_VISUAL_NODE)
             }
 

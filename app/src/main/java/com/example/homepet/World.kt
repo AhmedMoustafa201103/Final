@@ -18,4 +18,10 @@ class Platform(
 object World {
     @Volatile var platforms: List<Platform> = emptyList()
     @Volatile var foreground: String = ""   // package in front (used by the conversation update later)
+
+    // Scan health, for the UI only (same process as the accessibility service). Not used by the physics.
+    /** IconScanService is bound and running (Android connected it), not merely enabled in Settings. */
+    @Volatile var scanConnected: Boolean = false
+    /** Icons found by the most recent scan of a launcher screen; -1 = no launcher scan has completed yet. */
+    @Volatile var scanIcons: Int = -1
 }

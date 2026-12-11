@@ -20,6 +20,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.provider.Settings
+import android.util.Log
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.WindowManager
@@ -61,8 +63,12 @@ class PetService : Service() {
     private class Tgt(val x: Float, val top: Float)
 
     private val loop = object : Runnable {
-        override fun run() { step(); handler.postDelayed(this, 33) }
+        override fun run() { step(); if (pet != null) handler.postDelayed(this, 33) }   // no more ticks once the overlay is detached
     }
+
+    private val overlayErrors = OverlayErrorTracker()
+    private var stopping = false
+    private var permissionTicks = 0
 
     private lateinit var repo: CharacterRepository
     private lateinit var controller: CharacterController
@@ -91,7 +97,13 @@ class PetService : Service() {
     }
 
     companion object {
+        private const val TAG = "MimoPet"
+        private const val PERMISSION_RECHECK_TICKS = 30      // ~1 s: cheap AppOps read, catches a revoke even if no WindowManager call fails
+
+        /** True only while the overlay view is actually attached to WindowManager (set after addView succeeds). */
         @Volatile var running = false
+        /** Why the overlay is not running although it was requested; NONE after a clean start or an explicit stop. */
+        @Volatile var failure = OverlayFailure.NONE
         fun reloadIfRunning(ctx: Context) {
             if (running) ctx.startForegroundService(Intent(ctx, PetService::class.java).setAction("RELOAD"))
         }
@@ -100,10 +112,13 @@ class PetService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == "STOP") { stopSelf(); return START_NOT_STICKY }
+        if (intent?.action == "STOP") { failure = OverlayFailure.NONE; stopSelf(); return START_NOT_STICKY }
         startInForeground()
-        if (pet == null) spawn() else if (intent?.action == "RELOAD") applyTheme()
-        return START_STICKY
+        // Permission is rechecked on every start command too: first activation, a RELOAD while running, and the
+        // system restarting a sticky service after the user revoked it.
+        if (!Settings.canDrawOverlays(this)) { failOverlay(OverlayFailure.PERMISSION_REVOKED); return START_NOT_STICKY }
+        if (pet == null) { stopping = false; spawn() } else if (intent?.action == "RELOAD") applyTheme()
+        return if (stopping) START_NOT_STICKY else START_STICKY
     }
 
     private fun startInForeground() {
@@ -197,11 +212,16 @@ class PetService : Service() {
         }
 
         lp.x = px.toInt(); lp.y = py.toInt()
+        try { wm.addView(v, lp) } catch (e: Exception) {
+            failOverlay(classifyOverlayError(), e)        // permission vs other WindowManager failure; never silent
+            return
+        }
         try {
-            wm.addView(v, lp)
             pet = v
             handler.post(loop)
             running = true
+            failure = OverlayFailure.NONE
+            overlayErrors.onSuccess()
             screenOn = true
             features.prefs.registerOnSharedPreferenceChangeListener(featureListener)
             MusicAccess.onChanged = { applyFeatureSettings() }
@@ -210,7 +230,41 @@ class PetService : Service() {
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenReceiver, f, Context.RECEIVER_NOT_EXPORTED)
             else registerReceiver(screenReceiver, f)
         } catch (e: Exception) {
-            stopSelf()
+            failOverlay(OverlayFailure.WINDOW_ERROR, e)   // detaches the view that was just attached
+        }
+    }
+
+    private fun classifyOverlayError() =
+        if (!Settings.canDrawOverlays(this)) OverlayFailure.PERMISSION_REVOKED else OverlayFailure.WINDOW_ERROR
+
+    /** Stops the overlay for a reason the UI can show. Idempotent; safe to call from any tick. */
+    private fun failOverlay(reason: OverlayFailure, cause: Throwable? = null) {
+        if (stopping) return
+        stopping = true
+        failure = reason
+        Log.w(TAG, "Overlay stopped: $reason", cause)
+        detachOverlay()
+        stopSelf()
+    }
+
+    /** Removes the overlay view (at most once) and marks the pet as not running. Never throws. */
+    private fun detachOverlay() {
+        handler.removeCallbacks(loop)
+        running = false
+        val v = pet
+        pet = null
+        if (v != null && ::wm.isInitialized) {
+            try { wm.removeView(v) }
+            catch (_: IllegalArgumentException) { /* the system already removed it (e.g. permission revoked) */ }
+            catch (e: Exception) { Log.w(TAG, "removeView failed", e) }
+        }
+    }
+
+    private fun onOverlayUpdateError(e: Exception) {
+        when (overlayErrors.onError(Settings.canDrawOverlays(this))) {
+            OverlayErrorTracker.Verdict.STOP_PERMISSION -> failOverlay(OverlayFailure.PERMISSION_REVOKED, e)
+            OverlayErrorTracker.Verdict.STOP_ERROR -> failOverlay(OverlayFailure.WINDOW_ERROR, e)
+            OverlayErrorTracker.Verdict.TOLERATE -> if (overlayErrors.consecutive == 1) Log.w(TAG, "updateViewLayout failed (retrying)", e)
         }
     }
 
@@ -347,6 +401,10 @@ class PetService : Service() {
 
     private fun step() {
         val v = pet ?: return
+        if (++permissionTicks >= PERMISSION_RECHECK_TICKS) {
+            permissionTicks = 0
+            if (!Settings.canDrawOverlays(this)) { failOverlay(OverlayFailure.PERMISSION_REVOKED); return }
+        }
         v.t += 1f
 
         if (v.mood != Mood.DRAGGED) {
@@ -382,7 +440,13 @@ class PetService : Service() {
         }
 
         lp.x = px.toInt(); lp.y = py.toInt()
-        try { wm.updateViewLayout(v, lp) } catch (_: Exception) {}
+        try {
+            wm.updateViewLayout(v, lp)
+            overlayErrors.onSuccess()
+        } catch (e: Exception) {
+            onOverlayUpdateError(e)
+            return
+        }
         v.invalidate()
     }
 
@@ -396,8 +460,7 @@ class PetService : Service() {
         if (::features.isInitialized) features.prefs.unregisterOnSharedPreferenceChangeListener(featureListener)
         if (::director.isInitialized) director.release()
         if (::controller.isInitialized) controller.release()
-        pet?.let { try { wm.removeView(it) } catch (_: Exception) {} }
-        pet = null
+        detachOverlay()
         super.onDestroy()
     }
 }

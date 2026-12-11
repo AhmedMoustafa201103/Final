@@ -20,6 +20,7 @@ import com.example.homepet.icons.DetectorConfig
 import com.example.homepet.icons.IconDebug
 import com.example.homepet.icons.IconDetector
 import com.example.homepet.icons.NodeSnapshotter
+import com.example.homepet.icons.RootLossTracker
 import com.example.homepet.icons.ScreenMetrics
 import kotlin.math.max
 import kotlin.math.min
@@ -28,9 +29,11 @@ import kotlin.math.min
  * Reads icon positions from the launcher so the pet can treat them as solid ground.
  *
  * Event-driven, never polling: a scan happens only after a window change, a launcher layout change, a scroll that
- * has settled, or a rotation, and is debounced. While another app is in front, its content/scroll events are dropped
- * before any tree access. The previous result stays in World.platforms until a newer scan replaces it (the cache).
- * What is actually an icon (vs a label) is decided in icons/IconDetector.
+ * has settled, or a rotation, and is debounced. Content/scroll events are only acted on when they come from a launcher
+ * package (checked on the event itself, before any tree access). The previous result stays in World.platforms until a
+ * newer scan replaces it (the cache) - except when it can no longer be trusted: the launcher left the foreground, the
+ * screen configuration changed, the service was unbound, or the accessibility root stayed unavailable for longer than
+ * RootLossTracker.GRACE_MS. What is actually an icon (vs a label) is decided in icons/IconDetector.
  */
 class IconScanService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
@@ -42,6 +45,9 @@ class IconScanService : AccessibilityService() {
     private var lastSignature = 0           // 0 = nothing cached / cache invalid
     private var debugOverlay: DebugOverlay? = null
     private lateinit var wm: WindowManager
+    private val rootLoss = RootLossTracker()
+    private var graceTimerArmed = false
+    private val rootGraceExpired = Runnable { graceTimerArmed = false; onRootMissing() }   // fires exactly at the end of the grace period
 
     private val scanTask = Runnable { pending = false; scan() }
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -54,6 +60,8 @@ class IconScanService : AccessibilityService() {
         launchers = packageManager.queryIntentActivities(home, PackageManager.MATCH_ALL)
             .map { it.activityInfo.packageName }.toSet()
         if (IconDebug.available(this)) IconDebug.prefs(this).registerOnSharedPreferenceChangeListener(prefsListener)
+        rootLoss.reset()
+        World.scanConnected = true
         schedule(DELAY_WINDOW)
     }
 
@@ -65,13 +73,16 @@ class IconScanService : AccessibilityService() {
             // Foreground window changed: returning home, opening another app, shade, recents... (cheap early-out in scan)
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> schedule(DELAY_WINDOW)
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> {
-                if (!homeActive || pkg !in launchers) return          // another app is busy: ignore without touching the tree
+                // Only the launcher's own events matter; another app being busy is ignored without touching the tree.
+                // homeActive is deliberately NOT required: after a transient window (shade, folder popup, app return)
+                // the launcher's first event is exactly what must trigger the rescan that restores the platforms.
+                if (pkg !in launchers) return
                 val t = ev.contentChangeTypes
                 if (t != 0 && t and TEXT_ONLY.inv() == 0) return      // clock/weather text ticking: geometry unchanged
                 schedule(DELAY_CONTENT)
             }
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {                 // launcher page swipe: rescan once it settles
-                if (!homeActive || pkg !in launchers) return
+                if (pkg !in launchers) return
                 schedule(DELAY_SCROLL)
             }
         }
@@ -81,17 +92,34 @@ class IconScanService : AccessibilityService() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)          // rotation / density / display-size change
-        lastSignature = 0                                // cached positions are no longer valid
+        invalidatePlatforms()                            // positions from the old orientation / density are wrong by definition
         schedule(DELAY_WINDOW)
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        shutdown()
+        return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        shutdown()          // idempotent: covers a destroy that was not preceded by onUnbind
+        super.onDestroy()
+    }
+
+    /** Service disabled / disconnected: nothing the pet could stand on is valid any more, and the UI must see that. */
+    private fun shutdown() {
         handler.removeCallbacks(scanTask)
+        handler.removeCallbacks(rootGraceExpired); graceTimerArmed = false
         pending = false
+        homeActive = false
+        rootLoss.reset()
         if (IconDebug.available(this)) IconDebug.prefs(this).unregisterOnSharedPreferenceChangeListener(prefsListener)
         debugOverlay?.hide(); debugOverlay = null
+        lastSignature = 0
         World.platforms = emptyList()
-        return super.onUnbind(intent)
+        World.foreground = ""
+        World.scanConnected = false
+        World.scanIcons = -1
     }
 
     /**
@@ -106,7 +134,10 @@ class IconScanService : AccessibilityService() {
     }
 
     private fun scan() {
-        val root = rootInActiveWindow ?: return
+        val root = rootInActiveWindow
+        if (root == null) { onRootMissing(); return }
+        rootLoss.onRootAvailable()
+        handler.removeCallbacks(rootGraceExpired); graceTimerArmed = false
         try {
             val pkg = root.packageName?.toString().orEmpty()
             World.foreground = pkg
@@ -125,14 +156,41 @@ class IconScanService : AccessibilityService() {
         }
     }
 
-    private fun leaveHome() {
-        homeActive = false
+    /**
+     * rootInActiveWindow was null. Usually a transition, so the cached platforms survive a bounded grace period (no
+     * flicker from a momentary null) while the scan is retried; when the period ends they are dropped, so the pet never
+     * keeps jumping at coordinates that may be long gone. A successful scan afterwards restores platforms normally.
+     */
+    private fun onRootMissing() {
+        val d = rootLoss.onRootMissing(SystemClock.uptimeMillis())
+        when (d.step) {
+            RootLossTracker.Step.KEEP_AND_RETRY -> {
+                if (!graceTimerArmed) { graceTimerArmed = true; handler.postDelayed(rootGraceExpired, rootLoss.graceMs) }
+                schedule(d.retryInMs)
+            }
+            RootLossTracker.Step.INVALIDATE -> {
+                handler.removeCallbacks(rootGraceExpired); graceTimerArmed = false
+                Log.w(TAG, "Accessibility root unavailable for ${rootLoss.graceMs} ms: dropping ${World.platforms.size} cached platforms")
+                homeActive = false          // cannot confirm the launcher is in front; the next window event re-checks
+                invalidatePlatforms()
+            }
+            RootLossTracker.Step.ALREADY_INVALID -> {}
+        }
+    }
+
+    private fun invalidatePlatforms() {
         lastSignature = 0
         if (World.platforms.isNotEmpty()) World.platforms = emptyList()
         debugOverlay?.hide()
     }
 
+    private fun leaveHome() {
+        homeActive = false
+        invalidatePlatforms()
+    }
+
     private fun publish(report: DetectionReport, debug: Boolean) {
+        World.scanIcons = report.accepted.size                  // scan completed on a launcher screen (status only)
         var sig = 17
         for (a in report.accepted) sig = sig * 31 + a.iconBounds.hashCode()
         sig = sig * 31 + report.rejected.size + 1               // never 0

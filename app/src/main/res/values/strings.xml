@@ -147,6 +147,13 @@
     <string name="perm_a11y">Icon vision (Accessibility)</string>
     <string name="perm_a11y_desc">Lets Mimo stand on your home screen icons.</string>
     <string name="perm_a11y_hint">If the switch is greyed out: App info › ⋮ › Allow restricted settings.</string>
+    <string name="perm_a11y_not_connected">Enabled in Android, but the service is not connected yet. Turn it off and on again.</string>
+    <string name="perm_a11y_no_scan">Connected. No home screen scan has finished yet.</string>
+    <string name="perm_a11y_scan_none">Connected, but the last home screen scan found no icons.</string>
+    <string name="perm_a11y_scan_icons">Connected. The last home screen scan found %d icons.</string>
+    <string name="perm_overlay_attached">Mimo is on your screen right now.</string>
+    <string name="perm_overlay_revoked">This permission was removed while Mimo was running. Allow it again to bring Mimo back.</string>
+    <string name="perm_overlay_error">Mimo could not keep its window on screen. Try activating again.</string>
     <string name="perm_notif">Notifications</string>
     <string name="perm_notif_desc">Shows the Stop button while Mimo is running.</string>
     <string name="perm_granted">Granted</string>

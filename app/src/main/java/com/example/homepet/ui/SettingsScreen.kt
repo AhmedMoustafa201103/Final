@@ -36,11 +36,15 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.homepet.IconScanService
+import com.example.homepet.OverlayFailure
 import com.example.homepet.PetService
 import com.example.homepet.PetTheme
 import com.example.homepet.R
 import com.example.homepet.feature.FeaturePrefs
+import com.example.homepet.World
 import com.example.homepet.feature.MusicAccess
+import com.example.homepet.icons.A11yStatus
 import com.example.homepet.icons.IconDebug
 import com.example.homepet.character.RenderUtil
 import com.example.homepet.ui.components.MimoButton
@@ -89,9 +93,18 @@ fun SettingsScreen(mode: ThemeMode, onMode: (ThemeMode) -> Unit, showMessage: (S
     val resume = rememberResumeKey()
     // Real system state, re-read every time the screen resumes.
     val overlay = remember(resume) { Settings.canDrawOverlays(ctx) }
+    // "Enabled in Android" (exact component match + master switch) is not the same as "connected and running".
     val a11y = remember(resume) {
-        Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)?.contains("${ctx.packageName}/") == true
+        A11yStatus.isEnabled(
+            Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES),
+            Settings.Secure.getInt(ctx.contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1,
+            ctx.packageName, IconScanService::class.java.name
+        )
     }
+    val a11yConnected = remember(resume) { World.scanConnected }
+    val scanIcons = remember(resume) { World.scanIcons }
+    val overlayAttached = remember(resume) { PetService.running }
+    val overlayFailure = remember(resume) { PetService.failure }
     val notif = remember(resume) { NotificationManagerCompat.from(ctx).areNotificationsEnabled() }
     val musicAccess = remember(resume) { MusicAccess.isGranted(ctx) }
     val fp = remember { FeaturePrefs(ctx) }
@@ -170,12 +183,24 @@ fun SettingsScreen(mode: ThemeMode, onMode: (ThemeMode) -> Unit, showMessage: (S
             MimoSectionHeader(stringResource(R.string.settings_permissions))
             MimoCard(Modifier.fillMaxWidth()) {
                 Column {
-                    PermissionRow(stringResource(R.string.perm_overlay), stringResource(R.string.perm_overlay_desc), overlay, null) {
+                    val overlayHint = when {
+                        !overlay && overlayFailure == OverlayFailure.PERMISSION_REVOKED -> stringResource(R.string.perm_overlay_revoked)
+                        overlay && overlayAttached -> stringResource(R.string.perm_overlay_attached)
+                        overlay && overlayFailure == OverlayFailure.WINDOW_ERROR -> stringResource(R.string.perm_overlay_error)
+                        else -> null
+                    }
+                    PermissionRow(stringResource(R.string.perm_overlay), stringResource(R.string.perm_overlay_desc), overlay, overlayHint) {
                         ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    PermissionRow(stringResource(R.string.perm_a11y), stringResource(R.string.perm_a11y_desc), a11y,
-                        if (a11y) null else stringResource(R.string.perm_a11y_hint)) {
+                    val a11yHint = when {
+                        !a11y -> stringResource(R.string.perm_a11y_hint)
+                        !a11yConnected -> stringResource(R.string.perm_a11y_not_connected)
+                        scanIcons < 0 -> stringResource(R.string.perm_a11y_no_scan)
+                        scanIcons == 0 -> stringResource(R.string.perm_a11y_scan_none)
+                        else -> stringResource(R.string.perm_a11y_scan_icons, scanIcons)
+                    }
+                    PermissionRow(stringResource(R.string.perm_a11y), stringResource(R.string.perm_a11y_desc), a11y, a11yHint) {
                         ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

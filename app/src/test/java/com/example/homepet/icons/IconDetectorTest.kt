@@ -188,4 +188,36 @@ class IconDetectorTest {
         assertEquals(20, r.accepted.size)
         r.accepted.forEach { assertNotOnLabel(it); assertEquals(DetectionMethod.ACCESSIBILITY_IMAGE_NODE, it.method) }
     }
+
+    // --- combined icon+label exposed as ONE node whose only text is its contentDescription ---
+
+    @Test fun descriptionOnlyNode_withRoomForALabelStrip_isEstimatedNotTakenWholeAsTheIcon() {
+        for (d in densities) {
+            val c = Ctx(d)
+            val cell = node("android.view.View", c.box(20f, 100f, 80f, 92f), desc = "Phone", clickable = true)   // 1.15 tall: icon + label
+            val ic = run(c, node(FRAME, c.screen, kids = listOf(cell))).accepted.single()
+            assertEquals(DetectionMethod.GEOMETRIC_ESTIMATION, ic.method)
+            assertTrue("must not be the whole cell", ic.iconBounds != cell.box)
+            assertTrue("icon must stay in the upper part of the cell", ic.iconBounds.b <= cell.box.t + 0.75f * cell.box.h)
+            assertTrue(ic.confidence < 0.6f)
+        }
+    }
+
+    @Test fun descriptionOnlySquareCustomView_isStillTheIconItself() {
+        for (d in densities) {
+            val c = Ctx(d)
+            val v = node("android.view.View", c.box(40f, 700f, 56f, 56f), desc = "Phone", clickable = true)
+            val ic = run(c, node(FRAME, c.screen, kids = listOf(v))).accepted.single()
+            assertEquals(v.box, ic.iconBounds)
+            assertEquals(DetectionMethod.ACCESSIBILITY_VISUAL_NODE, ic.method)
+        }
+    }
+
+    @Test fun nonClickableDescriptionOnlyView_thatCouldBeIconPlusLabel_isNotInvented() {
+        val c = Ctx(2f)
+        val v = node("android.view.View", c.box(20f, 100f, 80f, 92f), desc = "Weather")      // not clickable, not text
+        val r = run(c, node(FRAME, c.screen, kids = listOf(v)), rejected = true)
+        assertTrue(r.accepted.isEmpty())
+        assertTrue(r.rejected.isNotEmpty())
+    }
 }

@@ -50,6 +50,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.homepet.OverlayFailure
 import com.example.homepet.PetService
 import com.example.homepet.R
 import com.example.homepet.character.CharacterManifest
@@ -76,12 +77,13 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     fun refresh() {
         val ctx = getApplication<Application>()
         val perm = Settings.canDrawOverlays(ctx)
-        val running = PetService.running
+        val running = PetService.running          // true only while the overlay view is attached to WindowManager
         if (running) pendingSince = 0L
         val now = SystemClock.elapsedRealtime()
         val status = when {
+            !perm -> OverlayStatus.PERMISSION_REQUIRED          // never granted, or revoked while Mimo was running
             running -> OverlayStatus.ACTIVE
-            !perm -> OverlayStatus.PERMISSION_REQUIRED
+            PetService.failure == OverlayFailure.WINDOW_ERROR -> OverlayStatus.ERROR
             pendingSince != 0L && now - pendingSince < 4000 -> OverlayStatus.STARTING
             pendingSince != 0L -> OverlayStatus.ERROR
             else -> OverlayStatus.INACTIVE
@@ -101,6 +103,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         pendingSince = SystemClock.elapsedRealtime()
+        PetService.failure = OverlayFailure.NONE
         ctx.startForegroundService(Intent(ctx, PetService::class.java).setAction("START"))
         refresh()
     }
@@ -108,6 +111,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     fun deactivate() {
         val ctx = getApplication<Application>()
         pendingSince = 0L
+        PetService.failure = OverlayFailure.NONE
         ctx.stopService(Intent(ctx, PetService::class.java))
         refresh()
     }

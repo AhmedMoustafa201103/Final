@@ -151,6 +151,13 @@
     <string name="perm_a11y">رؤية الأيقونات (إمكانية الوصول)</string>
     <string name="perm_a11y_desc">تتيح لميمو الوقوف على أيقونات الشاشة الرئيسية.</string>
     <string name="perm_a11y_hint">إذا كان المفتاح معطّلاً: معلومات التطبيق ‹ ⋮ ‹ السماح بالإعدادات المقيّدة.</string>
+    <string name="perm_a11y_not_connected">الخدمة مفعّلة في إعدادات أندرويد لكنها غير متصلة بعد. أوقفها ثم شغّلها مجددًا.</string>
+    <string name="perm_a11y_no_scan">الخدمة متصلة. لم يكتمل أي مسح للشاشة الرئيسية بعد.</string>
+    <string name="perm_a11y_scan_none">الخدمة متصلة، لكن آخر مسح للشاشة الرئيسية لم يجد أي أيقونات.</string>
+    <string name="perm_a11y_scan_icons">الخدمة متصلة. آخر مسح للشاشة الرئيسية وجد %d أيقونة.</string>
+    <string name="perm_overlay_attached">ميمو ظاهر على شاشتك الآن.</string>
+    <string name="perm_overlay_revoked">أُزيل هذا الإذن أثناء تشغيل ميمو. اسمح به مجددًا ليعود ميمو.</string>
+    <string name="perm_overlay_error">تعذّر على ميمو إبقاء نافذته على الشاشة. جرّب التفعيل مرة أخرى.</string>
     <string name="perm_notif">الإشعارات</string>
     <string name="perm_notif_desc">تعرض زر الإيقاف أثناء عمل ميمو.</string>
     <string name="perm_granted">ممنوح</string>
